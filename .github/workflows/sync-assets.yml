@@ -1,5 +1,9 @@
 name: Sync Nocturne GLB assets
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".sync-trigger"
   workflow_dispatch:
 permissions:
   contents: read
