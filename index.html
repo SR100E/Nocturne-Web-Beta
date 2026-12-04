@@ -11,6 +11,15 @@ const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.05,100);came
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.shadowMap.enabled=false;document.body.prepend(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xffe8d2,0x332b45,2.2));const sun=new THREE.DirectionalLight(0xffe5c9,2);sun.position.set(2,5,3);scene.add(sun);
 const loader=new GLTFLoader();let woman=null,mixers=[],loaded=0;
+async function requireAsset(url,label){
+  const t=performance.now(),r=await fetch(url,{method:'HEAD',cache:'no-store'});
+  if(!r.ok) throw new Error(label+' отсутствует на сервере (HTTP '+r.status+')');
+  const mb=Number(r.headers.get('content-length')||0)/1048576;
+  status.textContent=label+' найден'+(mb?' • '+mb.toFixed(1)+' МБ':'');
+  return performance.now()-t;
+}
+Promise.all([requireAsset('./assets/home-bedroom.glb','Комната'),requireAsset('./assets/barbara.glb','Персонаж')])
+.catch(e=>{console.error(e);status.textContent='Ошибка: '+e.message;msg.style.display='block';msg.textContent='Файл сборки не опубликован. Это не скорость интернета.'});
 function done(label){loaded++;status.textContent=loaded===2?'Готово • свайп — обзор, джойстик — ходьба':label}
 loader.load('./assets/home-bedroom.glb',g=>{scene.add(g.scene);done('Комната готова • загружаю персонажа…')},p=>{if(p.total)status.textContent='Комната '+Math.round(p.loaded/p.total*100)+'%'},e=>{console.error(e);status.textContent='Ошибка загрузки комнаты'});
 loader.load('./assets/barbara.glb',g=>{woman=g.scene;scene.add(woman);woman.position.set(0,0,-1.5);const box=new THREE.Box3().setFromObject(woman),s=box.getSize(new THREE.Vector3());if(s.y>0){const k=1.68/s.y;woman.scale.multiplyScalar(k);box.setFromObject(woman);woman.position.y-=box.min.y}if(g.animations?.length){const m=new THREE.AnimationMixer(woman);m.clipAction(g.animations[0]).play();mixers.push(m)}done('Персонаж готов • загружаю комнату…')},p=>{if(p.total)status.textContent='Персонаж '+Math.round(p.loaded/p.total*100)+'%'},e=>{console.error(e);status.textContent='Ошибка загрузки персонажа'});
