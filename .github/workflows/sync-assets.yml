@@ -1,0 +1,39 @@
+name: Sync Nocturne GLB assets
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public beta
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.NOCTURNE_SYNC_TOKEN }}
+      - name: Checkout private build source
+        uses: actions/checkout@v4
+        with:
+          repository: SR100E/Nocturne
+          ref: main
+          token: ${{ secrets.NOCTURNE_SYNC_TOKEN }}
+          path: _private
+          sparse-checkout: |
+            web-preview/assets/barbara.glb
+            web-preview/assets/home-bedroom.glb
+          sparse-checkout-cone-mode: false
+      - name: Copy exact GLB files
+        run: |
+          mkdir -p assets
+          cp _private/web-preview/assets/barbara.glb assets/barbara.glb
+          cp _private/web-preview/assets/home-bedroom.glb assets/home-bedroom.glb
+          ls -lh assets/*.glb
+      - name: Publish assets
+        run: |
+          rm -rf _private
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/barbara.glb assets/home-bedroom.glb
+          git diff --cached --quiet && exit 0
+          git commit -m "Sync Nocturne GLB assets"
+          git push
