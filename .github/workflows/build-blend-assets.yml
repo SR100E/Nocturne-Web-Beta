@@ -30,7 +30,7 @@ jobs:
           SOURCE_ROOT: ${{ github.workspace }}/source
         run: |
           mkdir -p assets
-          GITHUB_WORKSPACE="$SOURCE_ROOT" blender -b "source/Scenes/Home bedroom.blend" --python ".github/scripts/export_web_assets.py" -- --out "${{ github.workspace }}/assets/home-bedroom.glb" --max-texture 0
+          GITHUB_WORKSPACE="$SOURCE_ROOT" blender -b "source/Scenes/Home bedroom.blend" --python ".github/scripts/export_web_assets.py" -- --out "${{ github.workspace }}/assets/home-bedroom.glb" --max-texture 2048
           GITHUB_WORKSPACE="$SOURCE_ROOT" blender -b "source/Characters/Female/Exported/Barbara.blend" --python ".github/scripts/export_web_assets.py" -- --out "${{ github.workspace }}/assets/barbara.glb" --max-texture 0
           ls -lh assets/*.glb
       - name: Commit GLBs
