@@ -1,0 +1,44 @@
+name: Build GLB from original Blend assets
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".blend-build-trigger"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout original assets
+        uses: actions/checkout@v4
+        with:
+          repository: Kertero/Land-of-desire
+          path: source
+          sparse-checkout: |
+            Characters
+            Scenes
+          sparse-checkout-cone-mode: true
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+          blender --version
+      - name: Export original-quality GLBs
+        env:
+          GITHUB_WORKSPACE: ${{ github.workspace }}/source
+        run: |
+          mkdir -p assets
+          blender -b "source/Scenes/Home bedroom.blend" --python ".github/scripts/export_web_assets.py" -- --out "$GITHUB_WORKSPACE/../assets/home-bedroom.glb" --max-texture 0
+          blender -b "source/Characters/Female/Exported/Barbara.blend" --python ".github/scripts/export_web_assets.py" -- --out "$GITHUB_WORKSPACE/../assets/barbara.glb" --max-texture 0
+          ls -lh assets/*.glb
+      - name: Commit GLBs
+        run: |
+          rm -rf source
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/home-bedroom.glb assets/barbara.glb
+          git diff --cached --quiet && exit 0
+          git commit -m "Build GLBs from original Blend assets"
+          git push
